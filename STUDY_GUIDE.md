@@ -26,6 +26,8 @@ Não há vencedor universal: volume, latência, perfil da equipe, integrações 
 
 ## Como o projeto está organizado
 
+Se encontrar uma anotação Java ou termos como `mvnw`, `Jakarta` e `JPA`, consulte o [dicionário de sintaxe e conceitos](STUDY_DICTIONARY.md). Ele explica as palavras usadas no código sem repetir comentários em cada arquivo.
+
 ```text
 src/main/java/com/example/foxrescue/
 ├── FoxRescueApplication.java
@@ -52,6 +54,28 @@ src/main/java/com/example/foxrescue/
 - **Teste de integração (`src/test/.../FoxControllerIntegrationTest.java`)** percorre HTTP, validação, serviço, repositório e banco H2 juntos.
 
 O `pom.xml` deixa o Spring Boot gerenciar versões compatíveis das dependências. Isso reduz conflitos e torna atualizações mais previsíveis. `spring.jpa.hibernate.ddl-auto=update` serve para este exemplo local; em sistemas de produção, prefira migrações versionadas (por exemplo, Flyway ou Liquibase) para controlar mudanças de esquema.
+
+## Tecnologias e ferramentas além do Spring Boot
+
+Spring Boot facilita a configuração e a inicialização, mas o projeto combina outras peças especializadas:
+
+| Tecnologia | O que faz aqui | Como se relaciona com Spring Boot |
+|---|---|---|
+| Spring Framework e Spring MVC | Gerenciam componentes e atendem rotas HTTP como `GET` e `POST`. | São a base da aplicação web; o starter Web MVC inclui/configura o necessário para começar. |
+| Spring Data JPA | Fornece a abstração de repository usada por `FoxRepository`. | Integra operações de persistência ao contexto Spring. |
+| Jakarta Persistence (JPA) | Define a API e as anotações de mapeamento (`@Entity`, `@Id`, `@Column`). | É o contrato de persistência usado pelo projeto, não outro framework web. |
+| Hibernate ORM | Implementa o mapeamento JPA e executa as operações com o banco. | É a implementação incluída com a configuração de Spring Data JPA deste projeto. |
+| Jakarta Validation | Define as restrições de entrada (`@NotBlank`, `@Min`, `@Max`) e `@Valid`. | Spring MVC aciona a validação do DTO durante o processamento do request. |
+| Jakarta Servlet | API do ambiente HTTP Servlet; o handler usa `HttpServletRequest` para ler o caminho pedido. | Spring MVC tradicional é executado sobre um ambiente Servlet. |
+| H2 | Banco SQL em memória usado localmente. | O Boot configura a conexão a partir das dependências e propriedades. Os dados são temporários. |
+| Spring Boot Actuator | Disponibiliza informações operacionais, como o health check. | O projeto expõe somente `/actuator/health`. |
+| Apache Maven | Compila, roda testes, resolve dependências e empacota o projeto. | É a ferramenta de build declarada por `pom.xml`; não é um framework da aplicação. |
+| Maven Wrapper (`mvnw` / `mvnw.cmd`) | Executa a versão de Maven configurada pelo repositório, baixando-a se preciso. | Permite usar Maven sem instalação global; ainda exige JDK. No PowerShell, o script é `.\mvnw.cmd`. |
+| JUnit Jupiter e Spring MockMvc | Executam testes e simulam chamadas HTTP aos endpoints. | Os starters de teste do projeto fornecem as integrações; os testes não precisam iniciar um servidor real. |
+
+**Jakarta** merece uma distinção: é o nome atual da família de especificações Java empresarial e também aparece no prefixo dos pacotes (`jakarta.persistence`, `jakarta.validation`, `jakarta.servlet`). Não é um framework único. Cada especificação define contratos; bibliotecas como Hibernate fornecem implementações. Para o histórico de imports, APIs antigas de Java EE usavam em geral o prefixo `javax.*`; este projeto usa os pacotes `jakarta.*`.
+
+Maven, Maven Wrapper, JDK e framework também são coisas diferentes: o **JDK** fornece ferramentas Java como `java` e `javac`; o **Maven** executa o build; o **Wrapper** escolhe/obtém a versão do Maven do projeto; e **Spring Boot** é parte da pilha usada para construir e iniciar a aplicação.
 
 ## Comandos
 
@@ -80,6 +104,9 @@ Com JDK 17+ e internet na primeira execução:
 - [Actuator por HTTP](https://docs.spring.io/spring-boot/reference/actuator/monitoring.html) — exposição de endpoints.
 - [Validação no Spring MVC](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html) — validação de `@RequestBody`.
 - [Testes Spring Boot](https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html) — contexto e teste web.
+- [Apache Maven — guia inicial](https://maven.apache.org/guides/getting-started/index.html) — builds, dependências e plugins.
+- [Apache Maven Wrapper](https://maven.apache.org/tools/wrapper/) — scripts `mvnw` e escolha da versão do Maven.
+- [Jakarta EE — especificações](https://jakarta.ee/specifications/) — APIs padronizadas usadas por persistência, validação e Servlet.
 - [Spring Initializr](https://start.spring.io/) — scaffold Maven/Java usado como referência para a estrutura e os nomes das dependências do Boot 4.
 
 Na data desta consulta, a página oficial do projeto indica Spring Boot 4.2.1. A página de requisitos consultada identifica Java 17+ e Maven 3.6.3+ para a linha 4.2; o scaffold Maven foi gerado com o wrapper 3.10.2. O código compila para Java 17, e o ambiente de criação tem JDK 25.

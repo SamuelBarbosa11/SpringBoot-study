@@ -50,7 +50,7 @@ Espécies aceitas: `RED`, `ARCTIC`, `FENNEC`. A idade deve estar entre 0 e 480 m
 
 ## Próximo passo
 
-Leia [STUDY_GUIDE.md](STUDY_GUIDE.md) para entender as camadas, os tradeoffs e os desafios para evoluir o projeto.
+Leia [STUDY_GUIDE.md](STUDY_GUIDE.md) para entender as camadas, as tecnologias, os tradeoffs e os desafios para evoluir o projeto. Consulte também [STUDY_DICTIONARY.md](STUDY_DICTIONARY.md) para explicações sobre anotações, sintaxe Java, Jakarta, Maven e outras bibliotecas usadas no código.
 
 ## Referências oficiais
 
