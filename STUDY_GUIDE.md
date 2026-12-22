@@ -1,0 +1,85 @@
+# Guia de estudo — Spring Boot
+
+## O que é
+
+Spring Boot é uma forma opinativa de montar aplicações Spring executáveis com pouca configuração manual. Ele combina auto-configuração, dependências pré-selecionadas (*starters*) e um servidor web embutido, entre outros recursos.
+
+Uma analogia: o Spring Framework é uma caixa de ferramentas ampla; Spring Boot é como receber uma oficina já montada com as ferramentas comuns organizadas. Você ainda escolhe e escreve as regras do seu sistema, mas não precisa conectar cada peça de infraestrutura à mão.
+
+## Para que serve
+
+É usado para APIs HTTP, aplicações web e serviços de backend que precisam de integrações maduras com bancos, mensageria, segurança, observabilidade e ecossistema Java. A auto-configuração reduz o trabalho inicial; a aplicação continua podendo ser configurada explicitamente quando o projeto exige isso.
+
+Neste exemplo, o Spring Boot inicia um servidor web, transforma JSON em objetos Java, valida os dados, conecta o repositório ao H2 e expõe o health check.
+
+## Tradeoffs: Spring Boot, NestJS/Node.js e Go
+
+| Aspecto | Spring Boot (Java) | NestJS / Node.js | Go |
+|---|---|---|---|
+| Modelo comum | Framework amplo com injeção de dependências e integração Spring | Framework TypeScript estruturado, com módulos e injeção de dependências | Linguagem compilada com biblioteca padrão forte; frameworks geralmente menores |
+| Ecossistema | Muito amplo para aplicações corporativas, dados, segurança e mensageria | Forte em APIs TypeScript e equipes que compartilham linguagem com frontend | Bom para serviços enxutos, ferramentas de infraestrutura e deploys simples |
+| Organização | Convenções e abstrações claras, mas muitos conceitos e dependências para aprender | Estrutura explícita familiar para quem conhece TypeScript, com decoradores e módulos | Menos abstração por padrão; a equipe define mais da arquitetura |
+| Tradeoff | Pode ter maior consumo e inicialização que serviços mais enxutos; oferece integrações maduras | O event loop favorece I/O; CPU-bound exige cuidado com concorrência e workers | Simplicidade e concorrência eficientes, mas ecossistema de abstrações empresariais menos abrangente em algumas áreas |
+| Bom encaixe | Serviços de negócio com integrações e ciclo de vida corporativo | APIs TypeScript com arquitetura modular | Serviços pequenos, infraestrutura e cenários em que simplicidade operacional importa |
+
+Não há vencedor universal: volume, latência, perfil da equipe, integrações e operação pesam mais do que uma comparação isolada. Este projeto não mede desempenho; demonstra estrutura e fluxo de dados. NestJS/Node.js e Go são referências de comparação, não pressupostos sobre o seu domínio.
+
+## Como o projeto está organizado
+
+```text
+src/main/java/com/example/foxrescue/
+├── FoxRescueApplication.java
+├── fox/
+│   ├── api/FoxController.java
+│   ├── domain/Fox.java, FoxSpecies.java, RescueStatus.java
+│   ├── dto/CreateFoxRequest.java, FoxResponse.java
+│   ├── repository/FoxRepository.java
+│   └── service/FoxService.java
+└── shared/
+    ├── ApiError.java
+    ├── ApiExceptionHandler.java
+    └── ResourceNotFoundException.java
+```
+
+- **Controller (`fox/api`)** traduz HTTP em chamadas da aplicação e devolve status HTTP. Ele não contém regras de persistência.
+- **DTOs (`fox/dto`)** são os contratos da API. O request é validado na borda; a response não expõe diretamente a entidade do banco. Separá-los permite evoluir API e banco sem acoplar os dois contratos.
+- **Domínio (`fox/domain`)** contém a entidade JPA e os enums. `Fox` representa o estado persistido; enums evitam gravar valores de espécie/status arbitrários.
+- **Service (`fox/service`)** coordena as operações e define os limites transacionais. É o lugar adequado para adicionar regras do caso de uso.
+- **Repository (`fox/repository`)** declara o acesso aos dados. Spring Data JPA fornece a implementação em tempo de execução.
+- **Tratamento compartilhado (`shared`)** converte falhas conhecidas em um formato de erro estável, em vez de espalhar a montagem de respostas pelos controllers.
+- **Configuração (`src/main/resources/application.properties`)** externaliza porta e conexão com placeholders de ambiente. O H2 em memória simplifica o estudo; os dados somem quando a aplicação encerra.
+- **Actuator** expõe apenas `/actuator/health`, reduzindo a exposição de endpoints administrativos.
+- **Teste de integração (`src/test/.../FoxControllerIntegrationTest.java`)** percorre HTTP, validação, serviço, repositório e banco H2 juntos.
+
+O `pom.xml` deixa o Spring Boot gerenciar versões compatíveis das dependências. Isso reduz conflitos e torna atualizações mais previsíveis. `spring.jpa.hibernate.ddl-auto=update` serve para este exemplo local; em sistemas de produção, prefira migrações versionadas (por exemplo, Flyway ou Liquibase) para controlar mudanças de esquema.
+
+## Comandos
+
+Com JDK 17+ e internet na primeira execução:
+
+```powershell
+.\mvnw.cmd test
+.\mvnw.cmd spring-boot:run
+.\mvnw.cmd package
+```
+
+## Desafios progressivos
+
+1. Adicione `PATCH /api/foxes/{id}/status` para avançar o estado de cuidado e teste transições inválidas.
+2. Crie busca paginada por espécie usando `Pageable` do Spring Data, sem carregar a tabela inteira.
+3. Persista resgates num PostgreSQL local e substitua `ddl-auto=update` por migrações versionadas.
+4. Adicione um teste unitário do serviço com o repositório isolado e compare com o teste de integração existente.
+
+## Fontes oficiais consultadas
+
+- [Spring Boot](https://spring.io/projects/spring-boot) — página do projeto e versão estável indicada.
+- [Requisitos do sistema](https://docs.spring.io/spring-boot/system-requirements.html) — Java e ferramentas de build.
+- [Sistemas de build e starters](https://docs.spring.io/spring-boot/reference/using/build-systems.html) — dependências gerenciadas pelo Boot.
+- [Aplicações Servlet](https://docs.spring.io/spring-boot/reference/web/servlet.html) — Spring MVC e `@RestController`.
+- [SQL e bancos embutidos](https://docs.spring.io/spring-boot/reference/data/sql.html) — auto-configuração de H2.
+- [Actuator por HTTP](https://docs.spring.io/spring-boot/reference/actuator/monitoring.html) — exposição de endpoints.
+- [Validação no Spring MVC](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html) — validação de `@RequestBody`.
+- [Testes Spring Boot](https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html) — contexto e teste web.
+- [Spring Initializr](https://start.spring.io/) — scaffold Maven/Java usado como referência para a estrutura e os nomes das dependências do Boot 4.
+
+Na data desta consulta, a página oficial do projeto indica Spring Boot 4.2.1. A página de requisitos consultada identifica Java 17+ e Maven 3.6.3+ para a linha 4.2; o scaffold Maven foi gerado com o wrapper 3.10.2. O código compila para Java 17, e o ambiente de criação tem JDK 25.
