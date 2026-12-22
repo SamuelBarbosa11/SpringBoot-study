@@ -149,16 +149,20 @@ O Wrapper do Gradle nao e o mesmo arquivo do Maven Wrapper: cada ferramenta tem 
 | Hibernate ORM | Implementacao JPA usada para falar com o banco relacional. |
 | H2 | Banco relacional leve, configurado em memoria para estudo/testes locais. |
 | Spring Boot Actuator | Modulo de operacao/diagnostico; o projeto expoe apenas `/actuator/health`. |
+| springdoc-openapi / Swagger UI | `springdoc-openapi` le os controllers, DTOs e anotacoes Spring e gera uma especificacao OpenAPI. O Swagger UI usa essa especificacao para mostrar as rotas e permitir chamadas interativas; neste projeto, a pagina fica em `/docs` e o JSON em `/v3/api-docs`. |
 | JUnit Jupiter | API de testes usada por `@Test` e pela execucao dos testes. |
 | Spring MockMvc | Permite testar endpoints simulando requisicoes HTTP sem iniciar um servidor web real. |
 
 O `pom.xml` declara alguns starters, que por sua vez trazem dependencias transitivas. Por isso, nem toda tecnologia desta tabela aparece como uma dependencia individual escrita diretamente no arquivo.
+
+**OpenAPI** e o formato padronizado que descreve uma API HTTP. **Swagger UI** e uma interface web que apresenta essa descricao e permite enviar requisicoes; nao cria os endpoints por si so. `springdoc-openapi` conecta o Spring MVC ao OpenAPI, encontrando as rotas e os tipos automaticamente. `@Tag` e `@Operation` no controller acrescentam um agrupamento e resumos legiveis, enquanto os DTOs e as anotacoes de validacao ajudam a descrever os corpos da API.
 
 ## Links oficiais
 
 - [Spring MVC: anotacoes de controllers](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann.html)
 - [Spring Data JPA: referencia](https://docs.spring.io/spring-data/jpa/reference/jpa.html)
 - [Spring Boot: testes de aplicacao](https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html)
+- [springdoc-openapi](https://springdoc.org/) — integracao Spring Boot, geracao OpenAPI e Swagger UI.
 - [Jakarta EE: especificacoes](https://jakarta.ee/specifications/)
 - [Apache Maven: guia inicial](https://maven.apache.org/guides/getting-started/index.html)
 - [Apache Maven Wrapper](https://maven.apache.org/tools/wrapper/)

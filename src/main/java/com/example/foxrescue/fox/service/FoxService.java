@@ -3,6 +3,7 @@ package com.example.foxrescue.fox.service;
 import com.example.foxrescue.fox.domain.Fox;
 import com.example.foxrescue.fox.dto.CreateFoxRequest;
 import com.example.foxrescue.fox.dto.FoxResponse;
+import com.example.foxrescue.fox.dto.UpdateFoxRequest;
 import com.example.foxrescue.fox.repository.FoxRepository;
 import com.example.foxrescue.shared.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
@@ -38,8 +39,27 @@ public class FoxService {
 
     @Transactional(readOnly = true)
     public FoxResponse findById(Long id) {
-        Fox fox = foxRepository.findById(id)
+        return FoxResponse.from(findFoxOrThrow(id));
+    }
+
+    @Transactional
+    public FoxResponse update(Long id, UpdateFoxRequest request) {
+        Fox fox = findFoxOrThrow(id);
+        fox.updateDetails(
+                request.name().trim(),
+                request.species(),
+                request.ageMonths()
+        );
+        return FoxResponse.from(foxRepository.save(fox));
+    }
+
+    @Transactional
+    public void delete(Long id) {
+        foxRepository.delete(findFoxOrThrow(id));
+    }
+
+    private Fox findFoxOrThrow(Long id) {
+        return foxRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Raposa não encontrada: " + id));
-        return FoxResponse.from(fox);
     }
 }

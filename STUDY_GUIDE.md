@@ -10,7 +10,7 @@ Uma analogia: o Spring Framework é uma caixa de ferramentas ampla; Spring Boot 
 
 É usado para APIs HTTP, aplicações web e serviços de backend que precisam de integrações maduras com bancos, mensageria, segurança, observabilidade e ecossistema Java. A auto-configuração reduz o trabalho inicial; a aplicação continua podendo ser configurada explicitamente quando o projeto exige isso.
 
-Neste exemplo, o Spring Boot inicia um servidor web, transforma JSON em objetos Java, valida os dados, conecta o repositório ao H2 e expõe o health check.
+Neste exemplo, o Spring Boot inicia um servidor web, transforma JSON em objetos Java, valida os dados, conecta o repositório ao H2 e expõe o health check. Com `springdoc-openapi`, também gera a especificação OpenAPI e a interface Swagger UI para explorar e testar as rotas.
 
 ## Tradeoffs: Spring Boot, NestJS/Node.js e Go
 
@@ -51,6 +51,7 @@ src/main/java/com/example/foxrescue/
 - **Tratamento compartilhado (`shared`)** converte falhas conhecidas em um formato de erro estável, em vez de espalhar a montagem de respostas pelos controllers.
 - **Configuração (`src/main/resources/application.properties`)** externaliza porta e conexão com placeholders de ambiente. O H2 em memória simplifica o estudo; os dados somem quando a aplicação encerra.
 - **Actuator** expõe apenas `/actuator/health`, reduzindo a exposição de endpoints administrativos.
+- **springdoc-openapi / Swagger UI** gera a documentação OpenAPI a partir dos controllers e modelos e a disponibiliza em `/docs` para explorar e enviar requisições durante o desenvolvimento.
 - **Teste de integração (`src/test/.../FoxControllerIntegrationTest.java`)** percorre HTTP, validação, serviço, repositório e banco H2 juntos.
 
 O `pom.xml` deixa o Spring Boot gerenciar versões compatíveis das dependências. Isso reduz conflitos e torna atualizações mais previsíveis. `spring.jpa.hibernate.ddl-auto=update` serve para este exemplo local; em sistemas de produção, prefira migrações versionadas (por exemplo, Flyway ou Liquibase) para controlar mudanças de esquema.
@@ -69,6 +70,7 @@ Spring Boot facilita a configuração e a inicialização, mas o projeto combina
 | Jakarta Servlet | API do ambiente HTTP Servlet; o handler usa `HttpServletRequest` para ler o caminho pedido. | Spring MVC tradicional é executado sobre um ambiente Servlet. |
 | H2 | Banco SQL em memória usado localmente. | O Boot configura a conexão a partir das dependências e propriedades. Os dados são temporários. |
 | Spring Boot Actuator | Disponibiliza informações operacionais, como o health check. | O projeto expõe somente `/actuator/health`. |
+| springdoc-openapi e Swagger UI | Geram uma especificação OpenAPI e uma página interativa da API. | A documentação fica em `/docs`; a especificação JSON, em `/v3/api-docs`. |
 | Apache Maven | Compila, roda testes, resolve dependências e empacota o projeto. | É a ferramenta de build declarada por `pom.xml`; não é um framework da aplicação. |
 | Maven Wrapper (`mvnw` / `mvnw.cmd`) | Executa a versão de Maven configurada pelo repositório, baixando-a se preciso. | Permite usar Maven sem instalação global; ainda exige JDK. No PowerShell, o script é `.\mvnw.cmd`. |
 | JUnit Jupiter e Spring MockMvc | Executam testes e simulam chamadas HTTP aos endpoints. | Os starters de teste do projeto fornecem as integrações; os testes não precisam iniciar um servidor real. |

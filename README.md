@@ -2,6 +2,8 @@
 
 API REST de estudo para registrar raposas resgatadas. Usa Spring Boot 4.2.1, Java 17 como nível de compilação, Maven Wrapper e H2 em memória; não precisa de banco ou serviço externo.
 
+O Swagger UI apresenta a documentação interativa da API em `http://localhost:8080/docs`.
+
 ## Requisitos
 
 - JDK 17 ou superior.
@@ -20,6 +22,19 @@ No PowerShell, na raiz deste projeto:
 
 A API estará em `http://localhost:8080`. Para verificar saúde, visite `http://localhost:8080/actuator/health`.
 
+## Explorar e testar a API com Swagger
+
+Com a aplicação rodando, abra `http://localhost:8080/docs`. Expanda a seção **Raposas**, escolha uma operação e clique em **Try it out** para preencher parâmetros ou o JSON da requisição; **Execute** envia a chamada para a API local e mostra status, cabeçalhos e resposta.
+
+Fluxo sugerido para experimentar o CRUD:
+
+1. Use `POST /api/foxes` com `{"name":"Luna","species":"RED","ageMonths":12}` e anote o `id` retornado.
+2. Use `GET /api/foxes/{id}` para consultar a raposa.
+3. Use `PUT /api/foxes/{id}` com `{"name":"Aurora","species":"ARCTIC","ageMonths":18}` para atualizar os dados.
+4. Use `DELETE /api/foxes/{id}` para excluir; depois, o `GET` desse id deve retornar `404`.
+
+A especificação OpenAPI em JSON também fica disponível em `http://localhost:8080/v3/api-docs`. O Swagger UI é uma interface para visualizar essa especificação e executar chamadas; não substitui os testes automatizados. Esta API de estudo não tem autenticação: use a interface localmente e proteja ou desative a documentação antes de expor uma aplicação real.
+
 ## Testar e empacotar
 
 ```powershell
@@ -35,6 +50,8 @@ java -jar .\target\fox-rescue-api-0.0.1-SNAPSHOT.jar
 | `POST` | `/api/foxes` | Registra uma raposa e responde `201 Created` |
 | `GET` | `/api/foxes` | Lista as raposas cadastradas |
 | `GET` | `/api/foxes/{id}` | Busca uma raposa; responde `404` se não existir |
+| `PUT` | `/api/foxes/{id}` | Atualiza nome, espécie e idade; responde `404` se não existir |
+| `DELETE` | `/api/foxes/{id}` | Exclui uma raposa e responde `204 No Content` |
 | `GET` | `/actuator/health` | Health check do Actuator |
 
 Exemplo de criação:
@@ -62,3 +79,4 @@ Leia [STUDY_GUIDE.md](STUDY_GUIDE.md) para entender as camadas, as tecnologias, 
 - [Spring Boot — Actuator HTTP](https://docs.spring.io/spring-boot/reference/actuator/monitoring.html)
 - [Spring Framework — validação MVC](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-validation.html)
 - [Spring Boot — testes](https://docs.spring.io/spring-boot/reference/testing/spring-boot-applications.html)
+- [springdoc-openapi — documentação e Swagger UI](https://springdoc.org/)

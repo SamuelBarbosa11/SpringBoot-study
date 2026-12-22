@@ -42,6 +42,12 @@ public class Fox {
         this.status = RescueStatus.IN_CARE;
     }
 
+    public void updateDetails(String name, FoxSpecies species, Integer ageMonths) {
+        this.name = name;
+        this.species = species;
+        this.ageMonths = ageMonths;
+    }
+
     public Long getId() {
         return id;
     }
